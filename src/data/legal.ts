@@ -13,7 +13,7 @@ export const privacyAnchors: Record<Locale, string> = {
 };
 
 export const legalOwner = {
-  name: 'Fritz Haas',
+  name: { de: 'Familie Haas', en: 'Haas family', it: 'Famiglia Haas' } as Record<Locale, string>,
   business: 'Elferhütte',
   street: 'Elferhütte 294',
   city: 'A-6167 Neustift im Stubaital',
@@ -107,7 +107,7 @@ export const legalContent: Record<Locale, LegalContent> = {
         {
           heading: '1. Verantwortlicher',
           paragraphs: [
-            'Verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Website ist Fritz Haas, Elferhütte, Elferhütte 294, 6167 Neustift im Stubaital, Österreich, E-Mail: haas@elferhuette.at, Telefon: +43 5226 2818.',
+            'Verantwortlich für die Verarbeitung personenbezogener Daten auf dieser Website ist Familie Haas, Elferhütte, Elferhütte 294, 6167 Neustift im Stubaital, Österreich, E-Mail: haas@elferhuette.at, Telefon: +43 5226 2818.',
             'Der Schutz Ihrer Daten ist uns wichtig. Wir verarbeiten personenbezogene Daten ausschließlich auf Grundlage der Datenschutz-Grundverordnung (DSGVO) und des österreichischen Datenschutzgesetzes (DSG).',
           ],
         },
@@ -201,7 +201,7 @@ export const legalContent: Record<Locale, LegalContent> = {
         {
           heading: '1. Controller',
           paragraphs: [
-            'The controller responsible for processing personal data on this website is Fritz Haas, Elferhütte, Elferhütte 294, 6167 Neustift im Stubaital, Austria, email: haas@elferhuette.at, phone: +43 5226 2818.',
+            'The controller responsible for processing personal data on this website is the Haas family, Elferhütte, Elferhütte 294, 6167 Neustift im Stubaital, Austria, email: haas@elferhuette.at, phone: +43 5226 2818.',
             'We process personal data only in accordance with the General Data Protection Regulation (GDPR) and the Austrian Data Protection Act (DSG).',
           ],
         },
@@ -295,7 +295,7 @@ export const legalContent: Record<Locale, LegalContent> = {
         {
           heading: '1. Titolare del trattamento',
           paragraphs: [
-            'Il titolare del trattamento dei dati personali su questo sito è Fritz Haas, Elferhütte, Elferhütte 294, 6167 Neustift im Stubaital, Austria, e-mail: haas@elferhuette.at, telefono: +43 5226 2818.',
+            'Il titolare del trattamento dei dati personali su questo sito è la famiglia Haas, Elferhütte, Elferhütte 294, 6167 Neustift im Stubaital, Austria, e-mail: haas@elferhuette.at, telefono: +43 5226 2818.',
             'Trattiamo i dati personali esclusivamente nel rispetto del Regolamento generale sulla protezione dei dati (GDPR) e della legge austriaca sulla protezione dei dati (DSG).',
           ],
         },
