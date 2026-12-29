@@ -320,7 +320,7 @@ export const siteContent = {
       text: 'Alle Zimmer haben Fernsicht oder Talblick über das Stubaital. Wir bieten ausschließlich Zimmer und keine Lager - laufend renoviert und mit viel Wert auf Sauberkeit.',
       perNight: 'pro Person und Nacht',
       offers: [
-        { name: 'Zimmer mit Frühstück', price: '49', detail: 'Mit reichhaltigem Frühstück vom Buffet.' },
+        { name: 'Zimmer mit Frühstück', price: '52', detail: 'Mit reichhaltigem Frühstück vom Buffet.' },
         { name: 'Halbpension', price: '88', detail: 'Zimmer mit Frühstücksbuffet und 3-Gänge-Abendmenü.', badge: 'Beliebt' },
       ],
       includedTitle: 'Im Zimmerpreis inklusive',
@@ -504,7 +504,7 @@ export const siteContent = {
       text: 'Every room offers a distant view or a view over the Stubai Valley. We only have private rooms, no dormitories - continuously renovated and kept spotlessly clean.',
       perNight: 'per person per night',
       offers: [
-        { name: 'Room with breakfast', price: '49', detail: 'Including a generous breakfast buffet.' },
+        { name: 'Room with breakfast', price: '52', detail: 'Including a generous breakfast buffet.' },
         { name: 'Half board', price: '88', detail: 'Room with breakfast buffet and a 3-course dinner.', badge: 'Popular' },
       ],
       includedTitle: 'Included in the room rate',
@@ -688,7 +688,7 @@ export const siteContent = {
       text: 'Tutte le camere offrono una vista panoramica o sulla Valle dello Stubai. Disponiamo solo di camere, nessun dormitorio - rinnovate di continuo e curate con grande attenzione alla pulizia.',
       perNight: 'a persona per notte',
       offers: [
-        { name: 'Camera con colazione', price: '49', detail: 'Con ricca colazione a buffet.' },
+        { name: 'Camera con colazione', price: '52', detail: 'Con ricca colazione a buffet.' },
         { name: 'Mezza pensione', price: '88', detail: 'Camera con colazione a buffet e cena di 3 portate.', badge: 'Consigliato' },
       ],
       includedTitle: 'Incluso nel prezzo della camera',
