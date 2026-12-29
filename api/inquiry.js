@@ -110,6 +110,7 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   } catch (error) {
     console.error('Enquiry could not be sent:', error?.message ?? error);
-    return res.status(502).json({ ok: false, error: 'send-failed' });
+    // Short code only (e.g. EAUTH = login rejected); the full server answer stays in the log.
+    return res.status(502).json({ ok: false, error: 'send-failed', code: error?.code });
   }
 }
