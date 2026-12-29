@@ -88,8 +88,16 @@ const privacyHref = `/${lang}/${legalSlugs[lang]}/#${privacyAnchors[lang]}`;
     {form.note} <a href={privacyHref}>{form.privacyLabel}</a>
   </p>
 
-  <div class="enquiry-result enquiry-result--success" data-role="success" hidden tabindex="-1" role="status">
-    <p>{form.success}</p>
+  <div class="enquiry-sent" data-role="success" hidden tabindex="-1" role="status">
+    <svg viewBox="0 0 48 48" width="64" height="64" aria-hidden="true">
+      <circle cx="24" cy="24" r="24" fill="currentColor"></circle>
+      <path d="M14 25l7 7 14-15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    <h3>{form.success.title}</h3>
+    <p>{form.success.text}</p>
+    <p class="enquiry-sent__email" data-role="sent-email"></p>
+    <p>{form.arrival}: <strong data-role="sent-arrival"></strong><br />{form.departure}: <strong data-role="sent-departure"></strong></p>
+    <button type="button" class="button enquiry-sent__again" data-role="again">{form.success.again}</button>
   </div>
 
   <div class="enquiry-result" data-role="fallback" hidden tabindex="-1" role="alert">
@@ -130,6 +138,13 @@ const privacyHref = `/${lang}/${legalSlugs[lang]}/#${privacyAnchors[lang]}`;
       element.scrollIntoView({ behavior: 'smooth', block: 'center' });
       element.focus({ preventScroll: true });
     };
+
+    role('again').addEventListener('click', () => {
+      success.hidden = true;
+      form.classList.remove('enquiry-form--sent');
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      role('name').focus({ preventScroll: true });
+    });
 
     const startedAt = Date.now();
     let sending = false;
@@ -195,8 +210,12 @@ const privacyHref = `/${lang}/${legalSlugs[lang]}/#${privacyAnchors[lang]}`;
       }
 
       if (sent) {
+        role('sent-email').textContent = role<HTMLInputElement>('email').value;
+        role('sent-arrival').textContent = formatDate(arrival.value);
+        role('sent-departure').textContent = formatDate(departure.value);
         form.reset();
         departure.min = today;
+        form.classList.add('enquiry-form--sent');
         reveal(success);
         return;
       }

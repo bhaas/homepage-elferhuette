@@ -1329,8 +1329,38 @@ h3 {
   outline: none;
 }
 
-.enquiry-result--success {
-  border-left-color: var(--moss);
+.enquiry-form--sent > :not(.enquiry-sent) {
+  display: none;
+}
+
+.enquiry-sent {
+  padding: 30px 0;
+  color: #2e7d4f;
+  text-align: center;
+  outline: none;
+}
+
+.enquiry-form .enquiry-sent h3 {
+  margin: 18px 0 12px;
+}
+
+.enquiry-form .enquiry-sent p {
+  margin: 0 0 16px;
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+.enquiry-form .enquiry-sent .enquiry-sent__email {
+  font-size: 1.1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.enquiry-sent__again {
+  margin-top: 8px;
+  border-color: var(--forest);
+  background: #fff;
+  color: var(--forest);
 }
 
 .enquiry-result h4 {
