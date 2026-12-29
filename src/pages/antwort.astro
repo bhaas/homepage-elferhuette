@@ -1,0 +1,397 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { siteContent } from '../data/site';
+import { DEPOSIT, readPrices } from '../lib/replyEmail';
+
+// Internal page: opened from the buttons in the enquiry email, not linked on the website.
+const prices = readPrices(siteContent.de.prices);
+---
+
+<MainLayout title="Antwort erstellen | Elferhütte" description="Interne Seite der Elferhütte" locale="de" noindex>
+  <main class="reply shell" data-prices={JSON.stringify(prices)}>
+    <header>
+      <h1>Antwort an den Gast</h1>
+      <p>Angaben prüfen, E-Mail in Outlook öffnen, dort nochmals prüfen und selbst senden. Diese Seite sendet und speichert nichts.</p>
+    </header>
+
+    <div class="reply__columns">
+      <form class="reply__form" autocomplete="off">
+        <div class="reply__grid">
+          <label class="field">
+            <span>Vorlage</span>
+            <select name="kind">
+              <option value="offer">Angebot</option>
+              <option value="confirmation">Bestätigung</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Sprache</span>
+            <select name="lang">
+              <option value="de">Deutsch</option>
+              <option value="en">Englisch</option>
+              <option value="it">Italienisch</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Name des Gastes</span>
+            <input name="name" maxlength="120" />
+          </label>
+          <label class="field">
+            <span>E-Mail des Gastes</span>
+            <input name="email" type="email" maxlength="254" />
+          </label>
+          <label class="field">
+            <span>Anreise</span>
+            <input name="arrival" type="date" />
+          </label>
+          <label class="field">
+            <span>Abreise <small data-role="nights"></small></span>
+            <input name="departure" type="date" />
+          </label>
+          <label class="field">
+            <span>Erwachsene</span>
+            <input name="adults" type="number" min="0" max="50" />
+          </label>
+          <label class="field">
+            <span>Kinder ab 10 <small>(voller Preis)</small></span>
+            <input name="childrenFull" type="number" min="0" max="50" />
+          </label>
+          <label class="field">
+            <span>Kinder 3 bis 9 <small>(−{prices.childDiscount} %)</small></span>
+            <input name="childrenReduced" type="number" min="0" max="50" />
+          </label>
+          <label class="field">
+            <span>Kinder unter 3 <small>(kostenlos)</small></span>
+            <input name="childrenFree" type="number" min="0" max="50" />
+          </label>
+          <label class="field">
+            <span>Zimmer</span>
+            <select name="room">
+              <option value="double">Doppelzimmer</option>
+              <option value="quad">Vierbettzimmer</option>
+              <option value="five">Fünfbettzimmer</option>
+              <option value="eight">Zimmer mit 8 Betten</option>
+              <option value="other">Anderes (selbst eintragen)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Verpflegung</span>
+            <select name="board">
+              <option value="breakfast">Frühstück</option>
+              <option value="halfBoard">Halbpension</option>
+            </select>
+          </label>
+          <label class="field field--wide" data-role="room-text" hidden>
+            <span>Zimmer <small>(Text in der Sprache des Gastes)</small></span>
+            <input name="roomText" maxlength="150" placeholder="z. B. 2 Doppelzimmer" />
+          </label>
+        </div>
+
+        <label class="reply__check"><input type="checkbox" name="room6" /> Zimmer Nr. 6 mit eigener Dusche (+ € {prices.room6} pro Person und Nacht)</label>
+        <label class="reply__check"><input type="checkbox" name="holiday" /> Weihnachten / Neujahr (+ € {prices.holiday} pro Person und Nacht)</label>
+
+        <div class="reply__grid">
+          <label class="field">
+            <span>Gesamtpreis € <small data-role="total-state"></small></span>
+            <input name="total" type="number" min="0" step="0.01" />
+          </label>
+          <label class="field">
+            <span>Anzahlung € <small>(0 = keine)</small></span>
+            <input name="deposit" type="number" min="0" step="0.01" value={DEPOSIT} />
+          </label>
+        </div>
+        <button type="button" class="reply__link" data-role="reset-total" hidden>Gesamtpreis wieder automatisch berechnen</button>
+      </form>
+
+      <section class="reply__output" aria-label="Fertige E-Mail">
+        <div class="reply__box reply__box--missing" data-role="missing" role="status" hidden></div>
+        <div class="reply__box" data-role="hints" hidden></div>
+
+        <div class="reply__actions">
+          <button type="button" class="button button--dark" data-action="mail">Kopieren und neue E-Mail öffnen</button>
+          <button type="button" class="button reply__secondary" data-action="draft">Entwurf für klassisches Outlook</button>
+        </div>
+        <p class="reply__help" data-role="help" role="status">
+          <strong>Neues und klassisches Outlook:</strong> „Kopieren und neue E-Mail öffnen“, dann in das große Textfeld klicken und Strg + A, Strg + V drücken.<br />
+          <strong>Nur klassisches Outlook:</strong> „Entwurf“ laden und die Datei öffnen.<br />
+          Vor dem Senden prüfen, ob als Absender haas@elferhuette.at eingestellt ist.
+        </p>
+
+        <p class="reply__subject">Betreff: <strong data-role="subject"></strong></p>
+        <iframe title="Vorschau der E-Mail" sandbox="" data-role="preview"></iframe>
+      </section>
+    </div>
+  </main>
+</MainLayout>
+
+<script>
+  import { buildDraft, calculateTotal, checkReply, countNights, defaultReply, parseLink, renderEmail, type Prices, type Reply } from '../lib/replyEmail';
+
+  const main = document.querySelector<HTMLElement>('.reply')!;
+  const form = main.querySelector<HTMLFormElement>('form')!;
+  const prices = JSON.parse(main.dataset.prices!) as Prices;
+  const role = <T extends HTMLElement = HTMLElement>(name: string) => main.querySelector<T>(`[data-role="${name}"]`)!;
+  const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+  const actions = [...main.querySelectorAll<HTMLButtonElement>('[data-action]')];
+  const help = role('help');
+
+  const textFields = ['kind', 'lang', 'name', 'email', 'arrival', 'departure', 'room', 'roomText', 'board'] as const;
+  const countFields = ['adults', 'childrenFull', 'childrenReduced', 'childrenFree'] as const;
+
+  let ageHint = '';
+  let manualTotal = false;
+  let current: Reply = defaultReply;
+
+  const localToday = () => {
+    const now = new Date();
+    return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
+  };
+
+  function readForm(): Reply {
+    const values = Object.fromEntries(textFields.map((name) => [name, field(name).value.trim()]));
+    const counts = Object.fromEntries(countFields.map((name) => [name, Math.max(0, Math.trunc(field(name).valueAsNumber) || 0)]));
+    return {
+      ...defaultReply,
+      ...values,
+      ...counts,
+      room6: field('room6').checked,
+      holiday: field('holiday').checked,
+      deposit: Math.max(0, field('deposit').valueAsNumber || 0),
+      total: manualTotal && field('total').value !== '' ? field('total').valueAsNumber : null,
+    } as Reply;
+  }
+
+  function showBox(box: HTMLElement, title: string, items: string[]) {
+    box.hidden = items.length === 0;
+    const heading = document.createElement('strong');
+    heading.textContent = title;
+    const list = document.createElement('ul');
+    list.append(
+      ...items.map((item) => {
+        const entry = document.createElement('li');
+        entry.textContent = item;
+        return entry;
+      }),
+    );
+    box.replaceChildren(heading, list);
+  }
+
+  function update() {
+    current = readForm();
+    const nights = countNights(current.arrival, current.departure);
+    const { missing, hints } = checkReply(current, localToday());
+
+    if (!manualTotal) field('total').value = nights <= 0 ? '' : String(calculateTotal(current, prices));
+    role('total-state').textContent = manualTotal ? '(selbst eingetragen)' : '(berechnet)';
+    role('reset-total').hidden = !manualTotal;
+    role('nights').textContent = nights > 0 ? `(${nights} ${nights === 1 ? 'Nacht' : 'Nächte'})` : '';
+    role('room-text').hidden = current.room !== 'other';
+
+    if (ageHint) hints.unshift(ageHint);
+    hints.unshift('Ist das Zimmer für diese Nächte wirklich frei?');
+    showBox(role('missing'), 'Noch eintragen:', missing);
+    showBox(role('hints'), 'Bitte prüfen:', hints);
+    actions.forEach((button) => (button.disabled = missing.length > 0));
+
+    if (nights <= 0) return;
+    const email = renderEmail(current, prices);
+    role('subject').textContent = email.subject;
+    role<HTMLIFrameElement>('preview').srcdoc = email.html;
+  }
+
+  function load() {
+    const link = parseLink(location.hash);
+    const reply = link?.reply ?? defaultReply;
+    textFields.forEach((name) => (field(name).value = reply[name]));
+    countFields.forEach((name) => (field(name).value = String(reply[name])));
+    field('room6').checked = false;
+    field('holiday').checked = false;
+    field('deposit').value = String(reply.deposit);
+    manualTotal = false;
+    ageHint = '';
+    if (link?.childAges || (link && !link.childAgesCertain)) {
+      ageHint = `Alter der Kinder laut Anfrage: ${link.childAges || 'nicht angegeben'}.`;
+      if (!link.childAgesCertain) ageHint += ' Bitte die Kinder selbst auf die Altersgruppen aufteilen.';
+    }
+    update();
+  }
+
+  form.addEventListener('input', (event) => {
+    if (event.target === field('total')) manualTotal = field('total').value !== '';
+    update();
+  });
+  form.addEventListener('submit', (event) => event.preventDefault());
+  role('reset-total').addEventListener('click', () => {
+    manualTotal = false;
+    update();
+  });
+  window.addEventListener('hashchange', load);
+
+  main.querySelector('[data-action="mail"]')!.addEventListener('click', async () => {
+    const { subject, html, text } = renderEmail(current, prices);
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([text], { type: 'text/plain' }),
+        }),
+      ]);
+    } catch {
+      help.textContent = 'Kopieren hat nicht geklappt. Bitte die Seite in Edge oder Chrome öffnen und nochmals versuchen.';
+      return;
+    }
+    help.innerHTML =
+      '<strong>Kopiert.</strong> In der neuen E-Mail in das große Textfeld klicken, dann Strg + A und Strg + V drücken. Absender haas@elferhuette.at und Empfänger prüfen, dann senden.';
+    location.href = `mailto:${encodeURIComponent(current.email).replace('%40', '@')}?subject=${encodeURIComponent(subject)}`;
+  });
+
+  main.querySelector('[data-action="draft"]')!.addEventListener('click', async () => {
+    let logo: Uint8Array;
+    try {
+      const response = await fetch('/icon-192.png');
+      if (!response.ok) throw new Error(String(response.status));
+      logo = new Uint8Array(await response.arrayBuffer());
+    } catch {
+      help.textContent = 'Der Entwurf konnte nicht erstellt werden. Bitte die Internetverbindung prüfen und nochmals versuchen.';
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([buildDraft(current, prices, logo)], { type: 'message/rfc822' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${current.kind === 'offer' ? 'Angebot' : 'Bestaetigung'} ${current.name.replace(/[^\p{L}\p{N} -]/gu, '')}.eml`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    help.innerHTML =
+      '<strong>Entwurf heruntergeladen.</strong> Die Datei öffnen, in Outlook prüfen und senden. Öffnet sie sich im neuen Outlook nicht als bearbeitbare E-Mail, bitte „Kopieren und neue E-Mail öffnen“ verwenden.';
+  });
+
+  load();
+</script>
+
+<style>
+  .reply {
+    padding: 40px 0 60px;
+  }
+
+  .reply [hidden] {
+    display: none;
+  }
+
+  .reply h1 {
+    margin: 0 0 8px;
+    color: var(--forest);
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 400;
+  }
+
+  .reply header p {
+    margin: 0 0 28px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .reply__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 36px;
+    align-items: start;
+  }
+
+  .reply__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .reply__check {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 16px 0;
+    font-size: 0.92rem;
+  }
+
+  .reply__check input {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+
+  .reply__link {
+    margin-top: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--forest);
+    font: inherit;
+    font-size: 0.88rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .reply__box {
+    margin-bottom: 14px;
+    padding: 14px 18px;
+    border-left: 4px solid #b7791f;
+    background: var(--cream);
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  .reply__box--missing {
+    border-left-color: #b3261e;
+  }
+
+  .reply__box :global(ul) {
+    margin: 6px 0 0;
+    padding-left: 20px;
+  }
+
+  .reply__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .reply__actions button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .reply__actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .reply__secondary {
+    border-color: var(--forest);
+    background: #fff;
+    color: var(--forest);
+  }
+
+  .reply__help {
+    margin: 14px 0 22px;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  .reply__subject {
+    margin: 0 0 8px;
+    font-size: 0.92rem;
+  }
+
+  .reply iframe {
+    width: 100%;
+    height: 900px;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+
+  @media (max-width: 900px) {
+    .reply__columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

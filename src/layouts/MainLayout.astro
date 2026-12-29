@@ -9,9 +9,10 @@ interface Props {
   alternates?: Array<{ hrefLang: string; href: string }>;
   ogImage?: { src: string; width: number; height: number; alt: string };
   structuredData?: Record<string, unknown>;
+  noindex?: boolean;
 }
 
-const { title, description, locale, canonicalUrl, alternates = [], ogImage, structuredData } = Astro.props;
+const { title, description, locale, canonicalUrl, alternates = [], ogImage, structuredData, noindex = false } = Astro.props;
 const ogLocales: Record<string, string> = { de: 'de_AT', en: 'en_GB', it: 'it_IT' };
 const ogImageUrl = ogImage ? new URL(ogImage.src, Astro.site ?? canonicalUrl).href : undefined;
 ---
@@ -23,7 +24,7 @@ const ogImageUrl = ogImage ? new URL(ogImage.src, Astro.site ?? canonicalUrl).hr
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#1b3024" />
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}

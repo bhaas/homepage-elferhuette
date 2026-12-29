@@ -38,6 +38,14 @@ If sending fails, guests can send the prepared enquiry themselves via Gmail, Out
 
 `npm run dev` does not run the function, so locally the form always shows this fallback.
 
+### Replying to enquiries
+
+Each enquiry email has two buttons, "Angebot erstellen" and "Bestätigung erstellen". They open the internal page `/antwort/` (`src/pages/antwort.astro`, not linked, `noindex`) with the enquiry filled in. Staff check it there, then open it in Outlook and send it themselves; the page sends and stores nothing.
+
+- Email texts in all languages, the deposit (`DEPOSIT`) and the price calculation are in `src/lib/replyEmail.ts`. Prices come from the German price list in `src/data/site.ts`.
+- The enquiry data is in the link after the `#`, so browsers do not send it to the web server.
+- The template files used outside the website contain copies of these texts and must be regenerated when texts or prices change.
+
 ## Before publishing
 
 Please confirm current opening hours, overnight availability and any final arrival information. Contact details are based on the current public Elferhütte website.

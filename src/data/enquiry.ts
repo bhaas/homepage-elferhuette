@@ -1,3 +1,4 @@
+import type { BoardKey, RoomKey } from '../lib/replyEmail';
 import { contact, type Locale } from './site';
 
 export const enquiryEmail = contact.emailLabel;
@@ -7,6 +8,10 @@ export const enquiryAnchors: Record<Locale, string> = {
   en: 'enquiry',
   it: 'richiesta',
 };
+
+/** Order of `rooms` in every language and of `prices.offers` in site.ts. */
+export const roomKeys: RoomKey[] = ['double', 'quad', 'five', 'eight', 'other'];
+export const boardKeys: BoardKey[] = ['breakfast', 'halfBoard'];
 
 interface EnquiryContent {
   title: string;

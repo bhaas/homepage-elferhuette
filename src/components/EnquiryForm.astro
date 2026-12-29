@@ -1,5 +1,5 @@
 ---
-import { enquiryAnchors, enquiryContent, enquiryEmail } from '../data/enquiry';
+import { boardKeys, enquiryAnchors, enquiryContent, enquiryEmail, roomKeys } from '../data/enquiry';
 import { legalSlugs, privacyAnchors } from '../data/legal';
 import { siteContent, type Locale } from '../data/site';
 
@@ -50,26 +50,26 @@ const privacyHref = `/${lang}/${legalSlugs[lang]}/#${privacyAnchors[lang]}`;
     </label>
     <label class="field">
       <span>{form.adults}</span>
-      <input type="number" name={form.adults} min="1" max="50" value="2" required />
+      <input type="number" name={form.adults} min="1" max="50" value="2" data-role="adults" required />
     </label>
     <label class="field">
       <span>{form.children}</span>
-      <input type="number" name={form.children} min="0" max="50" value="0" />
+      <input type="number" name={form.children} min="0" max="50" value="0" data-role="children" />
     </label>
     <label class="field field--wide">
       <span>{form.childAges} <small>({form.optional})</small></span>
-      <input name={form.childAges} placeholder={form.childAgesPlaceholder} />
+      <input name={form.childAges} data-role="childAges" placeholder={form.childAgesPlaceholder} />
     </label>
     <label class="field">
       <span>{form.room}</span>
-      <select name={form.room}>
-        {form.rooms.map((room) => <option>{room}</option>)}
+      <select name={form.room} data-role="room">
+        {form.rooms.map((room, index) => <option data-key={roomKeys[index]}>{room}</option>)}
       </select>
     </label>
     <label class="field">
       <span>{form.board}</span>
-      <select name={form.board}>
-        {boards.map((board) => <option>{board}</option>)}
+      <select name={form.board} data-role="board">
+        {boards.map((board, index) => <option data-key={boardKeys[index]}>{board}</option>)}
       </select>
     </label>
     <label class="field field--wide">
@@ -149,6 +149,17 @@ const privacyHref = `/${lang}/${legalSlugs[lang]}/#${privacyAnchors[lang]}`;
           const input = form.elements.namedItem(key) as HTMLInputElement | null;
           return [key, input?.type === 'date' ? formatDate(String(value)) : String(value)];
         });
+      const selectedKey = (name: string) => role<HTMLSelectElement>(name).selectedOptions[0]?.dataset.key;
+      // Language-independent values for the reply links in the enquiry email.
+      const stay = {
+        arrival: arrival.value,
+        departure: departure.value,
+        adults: Number(role<HTMLInputElement>('adults').value),
+        children: Number(role<HTMLInputElement>('children').value),
+        childAges: role<HTMLInputElement>('childAges').value,
+        room: selectedKey('room'),
+        board: selectedKey('board'),
+      };
       const subject = `${form.dataset.subject} ${formatDate(arrival.value)}–${formatDate(departure.value)}`;
 
       success.hidden = true;
@@ -168,6 +179,7 @@ const privacyHref = `/${lang}/${legalSlugs[lang]}/#${privacyAnchors[lang]}`;
             email: role<HTMLInputElement>('email').value,
             subject,
             fields,
+            stay,
             lang: document.documentElement.lang,
             website: role<HTMLInputElement>('trap').value,
             elapsedMs: Date.now() - startedAt,
