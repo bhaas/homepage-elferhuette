@@ -102,7 +102,7 @@ export const legalContent: Record<Locale, LegalContent> = {
     },
     privacy: {
       title: 'Datenschutzerklärung',
-      updated: 'Stand: Oktober 2026',
+      updated: 'Stand: Dezember 2026',
       blocks: [
         {
           heading: '1. Verantwortlicher',
@@ -125,9 +125,10 @@ export const legalContent: Record<Locale, LegalContent> = {
           ],
         },
         {
-          heading: '4. Kontakt per E-Mail oder Telefon',
+          heading: '4. Kontakt per E-Mail, Telefon oder Anfrageformular',
           paragraphs: [
-            'Wenn Sie uns per E-Mail oder Telefon kontaktieren, etwa für eine Reservierung, verarbeiten wir Ihre Angaben (Name, Kontaktdaten, Anfrage, Aufenthaltsdaten) zur Bearbeitung Ihrer Anfrage und zur Durchführung des Aufenthalts (Art. 6 Abs. 1 lit. b DSGVO). Die Daten werden gelöscht, sobald sie nicht mehr benötigt werden, sofern keine gesetzlichen Aufbewahrungspflichten (z. B. steuer- und meldegesetzliche Pflichten) bestehen.',
+            'Wenn Sie uns per E-Mail, Telefon oder über das Anfrageformular kontaktieren, etwa für eine Reservierung, verarbeiten wir Ihre Angaben (Name, Kontaktdaten, Anfrage, Aufenthaltsdaten) zur Bearbeitung Ihrer Anfrage und zur Durchführung des Aufenthalts (Art. 6 Abs. 1 lit. b DSGVO). Die Daten werden gelöscht, sobald sie nicht mehr benötigt werden, sofern keine gesetzlichen Aufbewahrungspflichten (z. B. steuer- und meldegesetzliche Pflichten) bestehen.',
+            'Beim Absenden des Anfrageformulars werden Ihre Angaben über eine Funktion unseres Hosters Vercel (Region Frankfurt) und unseren E-Mail-Anbieter A1 Telekom Austria per E-Mail an unser Postfach gesendet. Auf der Website selbst werden die Angaben nicht gespeichert. Sollte das Senden fehlschlagen, können Sie die Anfrage selbst per E-Mail schicken (z. B. über Gmail oder Outlook.com); dann gelten die Datenschutzbestimmungen des jeweiligen Anbieters (Google bzw. Microsoft).',
           ],
         },
         {
@@ -196,7 +197,7 @@ export const legalContent: Record<Locale, LegalContent> = {
     },
     privacy: {
       title: 'Privacy policy',
-      updated: 'Last updated: October 2026',
+      updated: 'Last updated: December 2026',
       blocks: [
         {
           heading: '1. Controller',
@@ -219,9 +220,10 @@ export const legalContent: Record<Locale, LegalContent> = {
           ],
         },
         {
-          heading: '4. Contact by email or phone',
+          heading: '4. Contact by email, phone or enquiry form',
           paragraphs: [
-            'If you contact us by email or phone, for example to make a reservation, we process your details (name, contact details, request, dates of stay) to handle your request and your stay (Art. 6(1)(b) GDPR). The data is deleted once it is no longer needed, unless statutory retention obligations (e.g. tax and registration law) apply.',
+            'If you contact us by email, phone or the enquiry form, for example to make a reservation, we process your details (name, contact details, request, dates of stay) to handle your request and your stay (Art. 6(1)(b) GDPR). The data is deleted once it is no longer needed, unless statutory retention obligations (e.g. tax and registration law) apply.',
+            'When you submit the enquiry form, your details are sent by email to our mailbox via a function of our host Vercel (Frankfurt region) and our email provider A1 Telekom Austria. The details are not stored on the website itself. If sending fails, you can email the enquiry yourself (e.g. via Gmail or Outlook.com); in that case the privacy policy of that provider (Google or Microsoft) applies.',
           ],
         },
         {
@@ -290,7 +292,7 @@ export const legalContent: Record<Locale, LegalContent> = {
     },
     privacy: {
       title: 'Informativa sulla privacy',
-      updated: 'Aggiornamento: ottobre 2026',
+      updated: 'Aggiornamento: dicembre 2026',
       blocks: [
         {
           heading: '1. Titolare del trattamento',
@@ -313,9 +315,10 @@ export const legalContent: Record<Locale, LegalContent> = {
           ],
         },
         {
-          heading: '4. Contatto via e-mail o telefono',
+          heading: '4. Contatto via e-mail, telefono o modulo di richiesta',
           paragraphs: [
-            "Se ci contattate via e-mail o telefono, ad esempio per una prenotazione, trattiamo i vostri dati (nome, recapiti, richiesta, date del soggiorno) per gestire la richiesta e il soggiorno (art. 6, par. 1, lett. b GDPR). I dati vengono cancellati quando non sono più necessari, salvo obblighi di conservazione previsti dalla legge (ad es. fiscali e di registrazione).",
+            "Se ci contattate via e-mail, telefono o tramite il modulo di richiesta, ad esempio per una prenotazione, trattiamo i vostri dati (nome, recapiti, richiesta, date del soggiorno) per gestire la richiesta e il soggiorno (art. 6, par. 1, lett. b GDPR). I dati vengono cancellati quando non sono più necessari, salvo obblighi di conservazione previsti dalla legge (ad es. fiscali e di registrazione).",
+            "Quando inviate il modulo di richiesta, i vostri dati vengono inviati via e-mail alla nostra casella di posta tramite una funzione del nostro hosting Vercel (regione Francoforte) e il nostro fornitore di posta A1 Telekom Austria. I dati non vengono salvati sul sito stesso. Se l'invio non riesce, potete inviarci la richiesta via e-mail (ad es. con Gmail o Outlook.com); in tal caso si applica l'informativa privacy del rispettivo fornitore (Google o Microsoft).",
           ],
         },
         {

@@ -1154,9 +1154,9 @@ h3 {
 
 .contact__inner {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 50px;
-  align-items: end;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(36px, 5vw, 70px);
+  align-items: start;
 }
 
 .contact p {
@@ -1165,6 +1165,7 @@ h3 {
 
 .contact__links {
   display: grid;
+  margin-top: 36px;
   gap: 1px;
   background: rgba(27, 48, 36, 0.2);
 }
@@ -1218,6 +1219,154 @@ h3 {
 
 .contact__links strong {
   font-size: 1.08rem;
+}
+
+.enquiry-form {
+  position: relative;
+  padding: 34px;
+  background: var(--paper);
+  scroll-margin-top: 24px;
+}
+
+.enquiry-form .enquiry-form__intro {
+  margin: 10px 0 22px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.enquiry-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  color: var(--forest);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.field--wide {
+  grid-column: 1 / -1;
+}
+
+.field small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid rgba(27, 48, 36, 0.45);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 2px solid var(--moss);
+  outline-offset: 1px;
+}
+
+.enquiry-form__trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.enquiry-form button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.enquiry-form__submit {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.enquiry-form .enquiry-form__submit:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.enquiry-form .enquiry-form__note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.enquiry-form__note a {
+  color: var(--forest);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.enquiry-result {
+  margin-top: 20px;
+  padding: 22px;
+  border-left: 4px solid #b3261e;
+  background: var(--cream);
+  outline: none;
+}
+
+.enquiry-result--success {
+  border-left-color: var(--moss);
+}
+
+.enquiry-result h4 {
+  margin: 0 0 6px;
+  color: var(--forest);
+  font-size: 1.02rem;
+}
+
+.enquiry-form .enquiry-result p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.enquiry-result__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.enquiry-result__actions .button {
+  text-align: center;
+}
+
+.enquiry-result__actions [data-send='copy'] {
+  grid-column: 1 / -1;
+  border-color: var(--forest);
+  background: #fff;
+  color: var(--forest);
+}
+
+.enquiry-form .enquiry-result .enquiry-result__copied {
+  margin-top: 14px;
+  font-weight: 700;
 }
 
 .footer {
@@ -1714,8 +1863,14 @@ h3 {
     padding: 23px;
   }
 
-  .price-offers {
-    grid-template-columns: 1fr;
+  .price-offers,
+  .enquiry-form__grid,
+  .enquiry-result__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .enquiry-form {
+    padding: 26px 18px;
   }
 
   .price-info,

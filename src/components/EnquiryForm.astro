@@ -1,0 +1,213 @@
+---
+import { enquiryAnchors, enquiryContent, enquiryEmail } from '../data/enquiry';
+import { legalSlugs, privacyAnchors } from '../data/legal';
+import { siteContent, type Locale } from '../data/site';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const form = enquiryContent[lang];
+const anchor = enquiryAnchors[lang];
+const boards = siteContent[lang].prices.offers.map((offer) => offer.name);
+const privacyHref = `/${lang}/${legalSlugs[lang]}/#${privacyAnchors[lang]}`;
+---
+
+<form
+  class="enquiry-form"
+  id={anchor}
+  action={`mailto:${enquiryEmail}`}
+  method="post"
+  enctype="text/plain"
+  data-email={enquiryEmail}
+  data-subject={form.subject}
+  data-date-error={form.dateError}
+>
+  <h3>{form.title}</h3>
+  <p class="enquiry-form__intro">{form.intro}</p>
+
+  <div class="enquiry-form__grid">
+    <label class="field field--wide">
+      <span>{form.name}</span>
+      <input name={form.name} autocomplete="name" maxlength="120" required data-role="name" />
+    </label>
+    <label class="field">
+      <span>{form.email}</span>
+      <input type="email" name={form.email} autocomplete="email" required data-role="email" />
+    </label>
+    <label class="field">
+      <span>{form.phone} <small>({form.optional})</small></span>
+      <input type="tel" name={form.phone} autocomplete="tel" />
+    </label>
+    <label class="field">
+      <span>{form.arrival}</span>
+      <input type="date" name={form.arrival} data-role="arrival" required />
+    </label>
+    <label class="field">
+      <span>{form.departure}</span>
+      <input type="date" name={form.departure} data-role="departure" required />
+    </label>
+    <label class="field">
+      <span>{form.adults}</span>
+      <input type="number" name={form.adults} min="1" max="50" value="2" required />
+    </label>
+    <label class="field">
+      <span>{form.children}</span>
+      <input type="number" name={form.children} min="0" max="50" value="0" />
+    </label>
+    <label class="field field--wide">
+      <span>{form.childAges} <small>({form.optional})</small></span>
+      <input name={form.childAges} placeholder={form.childAgesPlaceholder} />
+    </label>
+    <label class="field">
+      <span>{form.room}</span>
+      <select name={form.room}>
+        {form.rooms.map((room) => <option>{room}</option>)}
+      </select>
+    </label>
+    <label class="field">
+      <span>{form.board}</span>
+      <select name={form.board}>
+        {boards.map((board) => <option>{board}</option>)}
+      </select>
+    </label>
+    <label class="field field--wide">
+      <span>{form.message} <small>({form.optional})</small></span>
+      <textarea name={form.message} rows="4" maxlength="4000"></textarea>
+    </label>
+  </div>
+
+  <label class="enquiry-form__trap" aria-hidden="true">
+    Website
+    <input name="website" tabindex="-1" autocomplete="off" data-role="trap" />
+  </label>
+
+  <button type="submit" class="button button--dark enquiry-form__submit" data-sending={form.sending}>{form.submit}</button>
+  <p class="enquiry-form__note">
+    {form.note} <a href={privacyHref}>{form.privacyLabel}</a>
+  </p>
+
+  <div class="enquiry-result enquiry-result--success" data-role="success" hidden tabindex="-1" role="status">
+    <p>{form.success}</p>
+  </div>
+
+  <div class="enquiry-result" data-role="fallback" hidden tabindex="-1" role="alert">
+    <h4>{form.fallback.title}</h4>
+    <p>{form.fallback.intro}</p>
+    <div class="enquiry-result__actions">
+      <a class="button button--dark" href={`#${anchor}`} data-send="gmail" target="_blank" rel="noopener">{form.fallback.gmail}</a>
+      <a class="button button--dark" href={`#${anchor}`} data-send="outlook" target="_blank" rel="noopener">{form.fallback.outlook}</a>
+      <button type="button" class="button" data-send="copy">{form.fallback.copy}</button>
+    </div>
+    <p class="enquiry-result__copied" data-role="copied" hidden>{form.fallback.copied}</p>
+  </div>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('.enquiry-form').forEach((form) => {
+    const role = <T extends HTMLElement>(name: string) => form.querySelector<T>(`[data-role="${name}"]`)!;
+    const arrival = role<HTMLInputElement>('arrival');
+    const departure = role<HTMLInputElement>('departure');
+    const success = role('success');
+    const fallback = role('fallback');
+    const copied = role('copied');
+    const submit = form.querySelector<HTMLButtonElement>('.enquiry-form__submit')!;
+
+    const now = new Date();
+    const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
+    arrival.min = today;
+    departure.min = today;
+    arrival.addEventListener('change', () => {
+      departure.min = arrival.value || today;
+      departure.setCustomValidity('');
+    });
+    departure.addEventListener('change', () => departure.setCustomValidity(''));
+
+    const formatDate = (value: string) => value.split('-').reverse().join('.');
+    const reveal = (element: HTMLElement) => {
+      element.hidden = false;
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      element.focus({ preventScroll: true });
+    };
+
+    const startedAt = Date.now();
+    let sending = false;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (sending) return;
+      if (departure.value <= arrival.value) {
+        departure.setCustomValidity(form.dataset.dateError ?? '');
+        departure.reportValidity();
+        return;
+      }
+
+      const fields = [...new FormData(form).entries()]
+        .filter(([key, value]) => key !== 'website' && String(value).trim() !== '')
+        .map(([key, value]) => {
+          const input = form.elements.namedItem(key) as HTMLInputElement | null;
+          return [key, input?.type === 'date' ? formatDate(String(value)) : String(value)];
+        });
+      const subject = `${form.dataset.subject} ${formatDate(arrival.value)}–${formatDate(departure.value)}`;
+
+      success.hidden = true;
+      fallback.hidden = true;
+      sending = true;
+      const label = submit.textContent;
+      submit.disabled = true;
+      submit.textContent = submit.dataset.sending ?? label;
+
+      let sent = false;
+      try {
+        const response = await fetch('/api/inquiry', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: role<HTMLInputElement>('name').value,
+            email: role<HTMLInputElement>('email').value,
+            subject,
+            fields,
+            lang: document.documentElement.lang,
+            website: role<HTMLInputElement>('trap').value,
+            elapsedMs: Date.now() - startedAt,
+          }),
+        });
+        sent = response.ok;
+      } catch {
+        sent = false;
+      } finally {
+        sending = false;
+        submit.disabled = false;
+        submit.textContent = label;
+      }
+
+      if (sent) {
+        form.reset();
+        departure.min = today;
+        reveal(success);
+        return;
+      }
+
+      // Sending failed: let the guest send the prepared text with their own email service.
+      const to = form.dataset.email ?? '';
+      const body = fields.map(([key, value]) => `${key}: ${value}`).join('\n');
+      const q = encodeURIComponent;
+      form.querySelector<HTMLAnchorElement>('[data-send="gmail"]')!.href =
+        `https://mail.google.com/mail/?view=cm&fs=1&to=${q(to)}&su=${q(subject)}&body=${q(body)}`;
+      form.querySelector<HTMLAnchorElement>('[data-send="outlook"]')!.href =
+        `https://outlook.live.com/mail/0/deeplink/compose?to=${q(to)}&subject=${q(subject)}&body=${q(body)}`;
+      form.querySelector<HTMLButtonElement>('[data-send="copy"]')!.onclick = async () => {
+        const text = `${to}\n${subject}\n\n${body}`;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          window.prompt('', text);
+        }
+        copied.hidden = false;
+      };
+      copied.hidden = true;
+      reveal(fallback);
+    });
+  });
+</script>

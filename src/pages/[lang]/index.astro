@@ -1,7 +1,9 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import MainLayout from '../../layouts/MainLayout.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
+import { enquiryAnchors } from '../../data/enquiry';
 import { contact, galleryItems, images, locales, siteContent, type Locale } from '../../data/site';
 
 export function getStaticPaths() {
@@ -22,6 +24,7 @@ const sectionIds = {
 } as const;
 
 const ids = sectionIds[lang];
+const enquiryHref = `#${enquiryAnchors[lang]}`;
 const gallery = await Promise.all(
   galleryItems.map(async (item) => ({
     ...item,
@@ -166,7 +169,7 @@ const structuredData = {
         <h1>{page.hero.title}</h1>
         <p>{page.hero.text}</p>
         <div class="hero__actions">
-          <a class="button button--light" href={contact.emailHref}>{page.hero.primary}</a>
+          <a class="button button--light" href={enquiryHref}>{page.hero.primary}</a>
           <a class="button button--ghost" href={`#${ids.experience}`}>{page.hero.secondary}</a>
         </div>
         <ul class="hero__facts">
@@ -310,7 +313,7 @@ const structuredData = {
           <ul class="tick-list">
             {page.stay.points.map((point) => <li>{point}</li>)}
           </ul>
-          <a class="button button--sand" href={contact.emailHref}>{page.stay.primary}</a>
+          <a class="button button--sand" href={enquiryHref}>{page.stay.primary}</a>
         </div>
         <figure class="image-frame image-frame--stay">
           <Image
@@ -370,7 +373,7 @@ const structuredData = {
           <ul class="price-rules">
             {page.prices.notes.map((note) => <li>{note}</li>)}
           </ul>
-          <a class="button button--dark" href={contact.emailHref}>{page.prices.primary}</a>
+          <a class="button button--dark" href={enquiryHref}>{page.prices.primary}</a>
         </div>
         <p class="price-quote">{page.prices.quote}</p>
       </div>
@@ -460,26 +463,27 @@ const structuredData = {
           <span class="kicker">{page.contact.label}</span>
           <h2>{page.contact.title}</h2>
           <p>{page.contact.text}</p>
-        </div>
-        <div class="contact__links">
-          <a href={contact.phoneHref}>
-            <span>{page.contact.phoneText}</span>
-            <strong>{contact.phoneLabel}</strong>
-          </a>
-          <a href={contact.emailHref}>
-            <span>{page.contact.emailText}</span>
-            <strong>{contact.emailLabel}</strong>
-          </a>
-          <div class="contact__bank" translate="no">
-            <span>{page.contact.bankText}</span>
-            <strong>{contact.bank.name}</strong>
-            <dl>
-              <div><dt>IBAN</dt><dd>{contact.bank.iban}</dd></div>
-              <div><dt>BIC</dt><dd>{contact.bank.bic}</dd></div>
-              <div><dt>{page.contact.vatIdText}</dt><dd>{contact.vatId}</dd></div>
-            </dl>
+          <div class="contact__links">
+            <a href={contact.phoneHref}>
+              <span>{page.contact.phoneText}</span>
+              <strong>{contact.phoneLabel}</strong>
+            </a>
+            <a href={contact.emailHref}>
+              <span>{page.contact.emailText}</span>
+              <strong>{contact.emailLabel}</strong>
+            </a>
+            <div class="contact__bank" translate="no">
+              <span>{page.contact.bankText}</span>
+              <strong>{contact.bank.name}</strong>
+              <dl>
+                <div><dt>IBAN</dt><dd>{contact.bank.iban}</dd></div>
+                <div><dt>BIC</dt><dd>{contact.bank.bic}</dd></div>
+                <div><dt>{page.contact.vatIdText}</dt><dd>{contact.vatId}</dd></div>
+              </dl>
+            </div>
           </div>
         </div>
+        <EnquiryForm lang={lang} />
       </div>
     </section>
   </main>
