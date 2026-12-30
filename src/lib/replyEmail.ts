@@ -158,6 +158,14 @@ interface Texts {
   regards: string;
   noTax: string;
   noRefund: string;
+  payment: {
+    title: string;
+    full: string;
+    /** Used when the bank details for the deposit are shown above. */
+    rest: string;
+    instant: string;
+    noCards: string;
+  };
   greeting: (name: string) => string;
   placeholders: { name: string; arrival: string; departure: string; room: string };
   labels: Record<'arrival' | 'departure' | 'nights' | 'guests' | 'room' | 'meals' | 'price' | 'children' | 'supplement' | 'total', string>;
@@ -228,6 +236,13 @@ const texts: Record<Lang, Texts> = {
     regards: 'Herzliche Grüße aus dem Stubaital',
     noTax: 'Auf der Elferhütte fällt keine Ortstaxe an.',
     noRefund: 'Bitte beachten Sie: Wenn Sie die Reservierung stornieren oder nicht anreisen, wird die Anzahlung nicht zurückerstattet.',
+    payment: {
+      title: 'Bezahlung',
+      full: 'Sie können bei uns in bar oder per Überweisung bezahlen.',
+      rest: 'Den Restbetrag können Sie in bar oder per Überweisung auf das oben genannte Konto bezahlen.',
+      instant: 'Eine Echtzeitüberweisung (Blitzüberweisung) ist meist in wenigen Sekunden bei uns und damit eine einfache Alternative zu Bargeld.',
+      noCards: 'Kartenzahlung ist leider nicht möglich, weder mit Bankomat- oder Girokarte noch mit Kreditkarte.',
+    },
     greeting: (name) => `Guten Tag ${name},`,
     placeholders: { name: '[Name]', arrival: '[Anreisedatum]', departure: '[Abreisedatum]', room: '[Zimmer]' },
     labels: {
@@ -318,6 +333,13 @@ const texts: Record<Lang, Texts> = {
     regards: 'Warm regards from the Stubai Valley',
     noTax: 'There is no visitor’s tax at Elferhütte.',
     noRefund: 'Please note: if you cancel your reservation or do not arrive, the deposit will not be refunded.',
+    payment: {
+      title: 'Payment',
+      full: 'You can pay in cash or by bank transfer.',
+      rest: 'You can pay the remaining amount in cash or by bank transfer to the account above.',
+      instant: 'An instant bank transfer (SEPA Instant) usually reaches us within seconds, which makes it an easy alternative to cash.',
+      noCards: 'Unfortunately, we do not accept any cards, neither debit nor credit cards.',
+    },
     greeting: (name) => `Dear ${name},`,
     placeholders: { name: '[name]', arrival: '[arrival date]', departure: '[departure date]', room: '[room]' },
     labels: {
@@ -408,6 +430,13 @@ const texts: Record<Lang, Texts> = {
     regards: 'Cordiali saluti dalla Valle dello Stubai',
     noTax: 'All’Elferhütte non si paga la tassa di soggiorno.',
     noRefund: 'Nota importante: in caso di cancellazione della prenotazione o di mancato arrivo da parte vostra, l’acconto non verrà rimborsato.',
+    payment: {
+      title: 'Pagamento',
+      full: 'Potete pagare in contanti o con bonifico bancario.',
+      rest: 'Potete pagare l’importo restante in contanti o con bonifico bancario sul conto indicato sopra.',
+      instant: 'Un bonifico istantaneo ci arriva di solito in pochi secondi ed è quindi una comoda alternativa ai contanti.',
+      noCards: 'Purtroppo non accettiamo carte di alcun tipo, né bancomat o carte di debito né carte di credito.',
+    },
     greeting: (name) => `Buongiorno ${name},`,
     placeholders: { name: '[nome]', arrival: '[data di arrivo]', departure: '[data di partenza]', room: '[camera]' },
     labels: {
@@ -519,15 +548,22 @@ function buildBlocks(reply: Reply, prices: Prices): Block[] {
   const stay: Block[] = [{ type: 'rows', rows: stayRows(reply, prices) }, p(t.noTax)];
   const included: Block[] = [h(t.includedTitle), { type: 'list', items: t.included }];
   const gettingHere: Block[] = [h(t.arrivalTitle), p(t.arrivalText), { type: 'maps' }];
+  const payment = (text: string, details: Block[] = []): Block[] => [
+    h(t.payment.title),
+    p(`${text} ${t.payment.instant}`),
+    ...details,
+    note(t.payment.noCards),
+  ];
 
   if (reply.kind === 'confirmation') {
     const c = t.confirmation;
+    const bank: Block = { type: 'rows', rows: bankRows(reply) };
     return [
       p(c.intro),
       ...stay,
       ...(reply.deposit > 0
-        ? [h(c.depositTitle), p(c.deposit(money(reply.deposit))), { type: 'rows', rows: bankRows(reply) } as Block, note(t.noRefund)]
-        : []),
+        ? [h(c.depositTitle), p(c.deposit(money(reply.deposit))), bank, note(t.noRefund), ...payment(t.payment.rest)]
+        : payment(t.payment.full, [bank])),
       ...included,
       h(c.infoTitle),
       { type: 'list', items: c.info },
@@ -552,6 +588,7 @@ function buildBlocks(reply: Reply, prices: Prices): Block[] {
         o.childrenUnder10(prices.childDiscount),
       ],
     },
+    ...payment(t.payment.full),
     h(o.bookTitle),
     p([o.book, breakfastOnly && o.bookHalfBoard, o.bookNext].filter(Boolean).join(' ')),
     ...(reply.deposit > 0 ? [p(o.deposit(money(reply.deposit))), note(t.noRefund)] : []),
