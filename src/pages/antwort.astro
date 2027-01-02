@@ -87,7 +87,6 @@ const prices = readPrices(siteContent.de.prices);
           </label>
         </div>
 
-        <label class="reply__check"><input type="checkbox" name="room6" /> Zimmer Nr. 6 mit eigener Dusche (+ € {prices.room6} pro Person und Nacht)</label>
         <label class="reply__check"><input type="checkbox" name="holiday" /> Weihnachten / Neujahr (+ € {prices.holiday} pro Person und Nacht)</label>
 
         <div class="reply__grid">
@@ -154,7 +153,6 @@ const prices = readPrices(siteContent.de.prices);
       ...defaultReply,
       ...values,
       ...counts,
-      room6: field('room6').checked,
       holiday: field('holiday').checked,
       deposit: Math.max(0, field('deposit').valueAsNumber || 0),
       total: manualTotal && field('total').value !== '' ? field('total').valueAsNumber : null,
@@ -205,7 +203,6 @@ const prices = readPrices(siteContent.de.prices);
     const reply = link?.reply ?? defaultReply;
     textFields.forEach((name) => (field(name).value = reply[name]));
     countFields.forEach((name) => (field(name).value = String(reply[name])));
-    field('room6').checked = false;
     field('holiday').checked = false;
     field('deposit').value = String(reply.deposit);
     manualTotal = false;

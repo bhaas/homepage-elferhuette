@@ -14,8 +14,6 @@ export const roomBeds: Record<RoomKey, number> = { double: 2, quad: 4, five: 5, 
 export interface Prices {
   breakfast: number;
   halfBoard: number;
-  /** Supplement for room no. 6, per person and night. */
-  room6: number;
   /** Christmas / New Year supplement, per person and night. */
   holiday: number;
   /** Discount in percent for children from 3 up to their 10th birthday. */
@@ -38,7 +36,6 @@ export interface Reply {
   /** Room description when `room` is 'other'. */
   roomText: string;
   board: BoardKey;
-  room6: boolean;
   holiday: boolean;
   /** Per paying guest; 0 = no deposit. */
   deposit: number;
@@ -60,7 +57,6 @@ export const defaultReply: Reply = {
   room: 'double',
   roomText: '',
   board: 'breakfast',
-  room6: false,
   holiday: false,
   deposit: DEPOSIT,
   total: null,
@@ -82,7 +78,6 @@ export function readPrices(list: PriceList): Prices {
   return {
     breakfast: number(list.offers[0]?.price, 'breakfast'),
     halfBoard: number(list.offers[1]?.price, 'half board'),
-    room6: extra(/Nr\. 6/),
     holiday: extra(/Weihnachten/),
     childDiscount: extra(/10\. Geburtstag/),
   };
@@ -100,15 +95,15 @@ export const payingGuests = (reply: Reply) => reply.adults + reply.childrenFull 
 
 export const depositTotal = (reply: Reply) => Math.round(reply.deposit * payingGuests(reply) * 100) / 100;
 
-/** Calculated price in euros. The child discount applies to the room rate, not to supplements. */
+/** Calculated price in euros. The child discount applies to the room rate, not to the supplement. */
 export function calculateTotal(reply: Reply, prices: Prices): number {
   const rate = prices[reply.board];
   const full = reply.adults + reply.childrenFull;
-  const supplements = (reply.room6 ? prices.room6 : 0) + (reply.holiday ? prices.holiday : 0);
+  const supplement = reply.holiday ? prices.holiday : 0;
   const perNight =
     full * rate +
     reply.childrenReduced * rate * (1 - prices.childDiscount / 100) +
-    (full + reply.childrenReduced) * supplements;
+    (full + reply.childrenReduced) * supplement;
   return Math.round(perNight * nightsOf(reply) * 100) / 100;
 }
 
@@ -184,7 +179,6 @@ interface Texts {
   perPersonNight: (price: string) => string;
   rooms: Record<Exclude<RoomKey, 'other'>, string>;
   boards: Record<BoardKey, string>;
-  room6: string;
   holiday: string;
   offer: {
     subject: string;
@@ -278,7 +272,6 @@ const texts: Record<Lang, Texts> = {
       eight: '1 Zimmer mit 8 Betten',
     },
     boards: { breakfast: 'Frühstück', halfBoard: 'Halbpension' },
-    room6: 'Zimmer Nr. 6 mit eigener Dusche',
     holiday: 'Weihnachten / Neujahr',
     offer: {
       subject: 'Ihr Angebot der Elferhütte',
@@ -376,7 +369,6 @@ const texts: Record<Lang, Texts> = {
       eight: '1 room with 8 beds',
     },
     boards: { breakfast: 'Breakfast', halfBoard: 'Half board' },
-    room6: 'Room no. 6 with private shower',
     holiday: 'Christmas / New Year',
     offer: {
       subject: 'Your offer from Elferhütte',
@@ -474,7 +466,6 @@ const texts: Record<Lang, Texts> = {
       eight: '1 camera con 8 letti',
     },
     boards: { breakfast: 'Colazione', halfBoard: 'Mezza pensione' },
-    room6: 'Camera n. 6 con doccia privata',
     holiday: 'Natale / Capodanno',
     offer: {
       subject: 'La vostra offerta dall’Elferhütte',
@@ -530,7 +521,6 @@ function stayRows(reply: Reply, prices: Prices): Rows {
     reply.childrenReduced && t.childrenReduced(reply.childrenReduced, prices.childDiscount),
   ].filter(Boolean);
   if (discounts.length) rows.push([t.labels.children, discounts.join(', ')]);
-  if (reply.room6) rows.push([t.labels.supplement, `${t.room6}: ${t.perPersonNight(money(prices.room6))}`]);
   if (reply.holiday) rows.push([t.labels.supplement, `${t.holiday}: ${t.perPersonNight(money(prices.holiday))}`]);
   rows.push([t.labels.total, money(reply.total ?? calculateTotal(reply, prices))]);
   return rows;
@@ -589,7 +579,6 @@ function buildBlocks(reply: Reply, prices: Prices): Block[] {
     {
       type: 'list',
       items: [
-        `${t.room6}: + ${t.perPersonNight(money(prices.room6))}`,
         `${t.holiday}: + ${t.perPersonNight(money(prices.holiday))}`,
         o.childrenUnder3,
         o.childrenUnder10(prices.childDiscount),

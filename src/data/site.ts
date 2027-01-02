@@ -333,7 +333,6 @@ export const siteContent = {
       ],
       extrasTitle: 'Zuschläge & Ermäßigungen',
       extras: [
-        { label: 'Zimmer Nr. 6 mit eigener Dusche', value: '+ 15 €' },
         { label: 'Weihnachten / Neujahr', value: '+ 40 €' },
         { label: 'Kinder bis zum 3. Geburtstag', value: 'kostenlos' },
         { label: 'Kinder vom 3. bis zum 10. Geburtstag', value: '- 30 %' },
@@ -517,7 +516,6 @@ export const siteContent = {
       ],
       extrasTitle: 'Supplements & discounts',
       extras: [
-        { label: 'Room no. 6 with private shower', value: '+ €15' },
         { label: 'Christmas / New Year', value: '+ €40' },
         { label: 'Children under 3', value: 'free' },
         { label: 'Children aged 3 to 10', value: '- 30%' },
@@ -701,7 +699,6 @@ export const siteContent = {
       ],
       extrasTitle: 'Supplementi e riduzioni',
       extras: [
-        { label: 'Camera n. 6 con doccia privata', value: '+ 15 €' },
         { label: 'Natale / Capodanno', value: '+ 40 €' },
         { label: 'Bambini fino a 3 anni', value: 'gratis' },
         { label: 'Bambini dai 3 ai 10 anni', value: '- 30 %' },
