@@ -96,7 +96,7 @@ const prices = readPrices(siteContent.de.prices);
             <input name="total" type="number" min="0" step="0.01" />
           </label>
           <label class="field">
-            <span>Anzahlung € <small>(0 = keine)</small></span>
+            <span>Anzahlung pro Person € <small data-role="deposit-total"></small></span>
             <input name="deposit" type="number" min="0" step="0.01" value={DEPOSIT} />
           </label>
         </div>
@@ -125,7 +125,7 @@ const prices = readPrices(siteContent.de.prices);
 </MainLayout>
 
 <script>
-  import { buildDraft, calculateTotal, checkReply, countNights, defaultReply, parseLink, renderEmail, type Prices, type Reply } from '../lib/replyEmail';
+  import { buildDraft, calculateTotal, checkReply, countNights, defaultReply, depositTotal, parseLink, renderEmail, type Prices, type Reply } from '../lib/replyEmail';
 
   const main = document.querySelector<HTMLElement>('.reply')!;
   const form = main.querySelector<HTMLFormElement>('form')!;
@@ -184,6 +184,7 @@ const prices = readPrices(siteContent.de.prices);
     if (!manualTotal) field('total').value = nights <= 0 ? '' : String(calculateTotal(current, prices));
     role('total-state').textContent = manualTotal ? '(selbst eingetragen)' : '(berechnet)';
     role('reset-total').hidden = !manualTotal;
+    role('deposit-total').textContent = current.deposit > 0 ? `(gesamt € ${depositTotal(current).toLocaleString('de-AT')})` : '(keine)';
     role('nights').textContent = nights > 0 ? `(${nights} ${nights === 1 ? 'Nacht' : 'Nächte'})` : '';
     role('room-text').hidden = current.room !== 'other';
 

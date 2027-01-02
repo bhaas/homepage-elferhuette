@@ -6,7 +6,7 @@ export type Kind = 'offer' | 'confirmation';
 export type RoomKey = 'double' | 'quad' | 'five' | 'eight' | 'other';
 export type BoardKey = 'breakfast' | 'halfBoard';
 
-/** Deposit per booking in euros. */
+/** Deposit per paying guest in euros. */
 export const DEPOSIT = 30;
 
 export const roomBeds: Record<RoomKey, number> = { double: 2, quad: 4, five: 5, eight: 8, other: Infinity };
@@ -40,6 +40,7 @@ export interface Reply {
   board: BoardKey;
   room6: boolean;
   holiday: boolean;
+  /** Per paying guest; 0 = no deposit. */
   deposit: number;
   /** Agreed total that replaces the calculated one. */
   total: number | null;
@@ -93,6 +94,11 @@ export function countNights(arrival: string, departure: string): number {
 }
 
 const nightsOf = (reply: Reply) => (reply.arrival && reply.departure ? countNights(reply.arrival, reply.departure) : 1);
+
+/** Children under 3 stay free of charge and pay no deposit. */
+export const payingGuests = (reply: Reply) => reply.adults + reply.childrenFull + reply.childrenReduced;
+
+export const depositTotal = (reply: Reply) => Math.round(reply.deposit * payingGuests(reply) * 100) / 100;
 
 /** Calculated price in euros. The child discount applies to the room rate, not to supplements. */
 export function calculateTotal(reply: Reply, prices: Prices): number {
@@ -158,12 +164,13 @@ interface Texts {
   regards: string;
   noTax: string;
   noRefund: string;
+  depositAmount: (perPerson: string, total: string) => string;
   payment: {
     title: string;
     full: string;
-    /** Used when the bank details for the deposit are shown above. */
+    /** Used when a deposit has been requested. */
     rest: string;
-    instant: string;
+    bringCash: string;
     noCards: string;
   };
   greeting: (name: string) => string;
@@ -235,12 +242,13 @@ const texts: Record<Lang, Texts> = {
       'Von der Bergstation der Elfer Gondelbahn in Neustift erreichen Sie die Elferhütte gemütlich in rund 30 Minuten zu Fuß. Bitte prüfen Sie vor dem Aufbruch die aktuellen Wetter-, Weg- und Bahninformationen, vor allem die Uhrzeit der letzten Bergfahrt.',
     regards: 'Herzliche Grüße aus dem Stubaital',
     noTax: 'Auf der Elferhütte fällt keine Ortstaxe an.',
+    depositAmount: (perPerson, total) => `${perPerson} pro Person (insgesamt ${total})`,
     noRefund: 'Bitte beachten Sie: Wenn Sie die Reservierung stornieren oder nicht anreisen, wird die Anzahlung nicht zurückerstattet.',
     payment: {
       title: 'Bezahlung',
-      full: 'Sie können bei uns in bar oder per Überweisung bezahlen.',
-      rest: 'Den Restbetrag können Sie in bar oder per Überweisung auf das oben genannte Konto bezahlen.',
-      instant: 'Eine Echtzeitüberweisung (Blitzüberweisung) ist meist in wenigen Sekunden bei uns und damit eine einfache Alternative zu Bargeld.',
+      full: 'Die Bezahlung auf der Hütte ist nur in bar möglich.',
+      rest: 'Den Restbetrag bezahlen Sie bitte auf der Hütte. Das ist nur in bar möglich.',
+      bringCash: 'Bitte bringen Sie genügend Bargeld mit.',
       noCards: 'Kartenzahlung ist leider nicht möglich, weder mit Bankomat- oder Girokarte noch mit Kreditkarte.',
     },
     greeting: (name) => `Guten Tag ${name},`,
@@ -285,7 +293,7 @@ const texts: Record<Lang, Texts> = {
       book: 'Antworten Sie einfach kurz auf diese E-Mail.',
       bookHalfBoard: 'Wenn Sie Halbpension wünschen, geben Sie uns bitte gleich Bescheid.',
       bookNext: 'Sie erhalten dann eine Reservierungsbestätigung von uns. Unser Angebot gilt, solange das Zimmer noch frei ist.',
-      deposit: (amount) => `Mit der Reservierungsbestätigung bitten wir Sie um eine Anzahlung von ${amount}.`,
+      deposit: (amount) => `Mit der Reservierungsbestätigung bitten wir Sie um eine Anzahlung von ${amount} per Überweisung.`,
       accept: 'Angebot annehmen',
       acceptSubject: 'Zusage zum Angebot der Elferhütte',
       closing: 'Wir würden uns sehr freuen, Sie bei uns am Berg begrüßen zu dürfen.',
@@ -332,12 +340,13 @@ const texts: Record<Lang, Texts> = {
       'From the top station of the Elfer gondola in Neustift, it is an easy walk of around 30 minutes to Elferhütte. Before you set off, please check the current weather, trail and lift information, especially the time of the last ride up.',
     regards: 'Warm regards from the Stubai Valley',
     noTax: 'There is no visitor’s tax at Elferhütte.',
+    depositAmount: (perPerson, total) => `${perPerson} per person (${total} in total)`,
     noRefund: 'Please note: if you cancel your reservation or do not arrive, the deposit will not be refunded.',
     payment: {
       title: 'Payment',
-      full: 'You can pay in cash or by bank transfer.',
-      rest: 'You can pay the remaining amount in cash or by bank transfer to the account above.',
-      instant: 'An instant bank transfer (SEPA Instant) usually reaches us within seconds, which makes it an easy alternative to cash.',
+      full: 'Payment at the hut is only possible in cash.',
+      rest: 'Please pay the remaining amount at the hut. This is only possible in cash.',
+      bringCash: 'Please bring enough cash with you.',
       noCards: 'Unfortunately, we do not accept any cards, neither debit nor credit cards.',
     },
     greeting: (name) => `Dear ${name},`,
@@ -382,7 +391,7 @@ const texts: Record<Lang, Texts> = {
       book: 'Simply send a short reply to this email.',
       bookHalfBoard: 'If you would like half board, please let us know at the same time.',
       bookNext: 'We will then send you a booking confirmation. Our offer is valid for as long as the room is still available.',
-      deposit: (amount) => `With the booking confirmation, we will ask you for a deposit of ${amount}.`,
+      deposit: (amount) => `With the booking confirmation, we will ask you for a deposit of ${amount} by bank transfer.`,
       accept: 'Accept this offer',
       acceptSubject: 'Accepting the offer from Elferhütte',
       closing: 'We would be delighted to welcome you to our home on the mountain.',
@@ -429,12 +438,13 @@ const texts: Record<Lang, Texts> = {
       'Dalla stazione a monte della cabinovia Elfer a Neustift si raggiunge l’Elferhütte con una comoda passeggiata di circa 30 minuti. Prima di partire controllate le informazioni aggiornate su meteo, sentieri e impianti, in particolare l’orario dell’ultima corsa in salita.',
     regards: 'Cordiali saluti dalla Valle dello Stubai',
     noTax: 'All’Elferhütte non si paga la tassa di soggiorno.',
+    depositAmount: (perPerson, total) => `${perPerson} a persona (${total} in totale)`,
     noRefund: 'Nota importante: in caso di cancellazione della prenotazione o di mancato arrivo da parte vostra, l’acconto non verrà rimborsato.',
     payment: {
       title: 'Pagamento',
-      full: 'Potete pagare in contanti o con bonifico bancario.',
-      rest: 'Potete pagare l’importo restante in contanti o con bonifico bancario sul conto indicato sopra.',
-      instant: 'Un bonifico istantaneo ci arriva di solito in pochi secondi ed è quindi una comoda alternativa ai contanti.',
+      full: 'In rifugio è possibile pagare solo in contanti.',
+      rest: 'Vi preghiamo di pagare l’importo restante in rifugio. È possibile pagare solo in contanti.',
+      bringCash: 'Portate con voi abbastanza contanti.',
       noCards: 'Purtroppo non accettiamo carte di alcun tipo, né bancomat o carte di debito né carte di credito.',
     },
     greeting: (name) => `Buongiorno ${name},`,
@@ -479,7 +489,7 @@ const texts: Record<Lang, Texts> = {
       book: 'Basta rispondere brevemente a questa e-mail.',
       bookHalfBoard: 'Se desiderate la mezza pensione, indicatecelo nella risposta.',
       bookNext: 'Riceverete poi la nostra conferma di prenotazione. La nostra offerta è valida finché la camera è disponibile.',
-      deposit: (amount) => `Con la conferma di prenotazione vi chiederemo un acconto di ${amount}.`,
+      deposit: (amount) => `Con la conferma di prenotazione vi chiederemo un acconto di ${amount} tramite bonifico bancario.`,
       accept: 'Accetta l’offerta',
       acceptSubject: 'Accettazione dell’offerta dell’Elferhütte',
       closing: 'Saremmo felici di darvi il benvenuto da noi in montagna.',
@@ -548,22 +558,19 @@ function buildBlocks(reply: Reply, prices: Prices): Block[] {
   const stay: Block[] = [{ type: 'rows', rows: stayRows(reply, prices) }, p(t.noTax)];
   const included: Block[] = [h(t.includedTitle), { type: 'list', items: t.included }];
   const gettingHere: Block[] = [h(t.arrivalTitle), p(t.arrivalText), { type: 'maps' }];
-  const payment = (text: string, details: Block[] = []): Block[] => [
-    h(t.payment.title),
-    p(`${text} ${t.payment.instant}`),
-    ...details,
-    note(t.payment.noCards),
-  ];
+  const payment = (text: string): Block[] => [h(t.payment.title), p(`${text} ${t.payment.bringCash}`), note(t.payment.noCards)];
+  const guests = payingGuests(reply);
+  const deposit =
+    guests > 1 ? t.depositAmount(money(reply.deposit), money(depositTotal(reply))) : money(depositTotal(reply));
 
   if (reply.kind === 'confirmation') {
     const c = t.confirmation;
-    const bank: Block = { type: 'rows', rows: bankRows(reply) };
     return [
       p(c.intro),
       ...stay,
       ...(reply.deposit > 0
-        ? [h(c.depositTitle), p(c.deposit(money(reply.deposit))), bank, note(t.noRefund), ...payment(t.payment.rest)]
-        : payment(t.payment.full, [bank])),
+        ? [h(c.depositTitle), p(c.deposit(deposit)), { type: 'rows', rows: bankRows(reply) } as Block, note(t.noRefund), ...payment(t.payment.rest)]
+        : payment(t.payment.full)),
       ...included,
       h(c.infoTitle),
       { type: 'list', items: c.info },
@@ -591,7 +598,7 @@ function buildBlocks(reply: Reply, prices: Prices): Block[] {
     ...payment(t.payment.full),
     h(o.bookTitle),
     p([o.book, breakfastOnly && o.bookHalfBoard, o.bookNext].filter(Boolean).join(' ')),
-    ...(reply.deposit > 0 ? [p(o.deposit(money(reply.deposit))), note(t.noRefund)] : []),
+    ...(reply.deposit > 0 ? [p(o.deposit(deposit)), note(t.noRefund)] : []),
     { type: 'button', label: o.accept, subject: o.acceptSubject },
     ...gettingHere,
   ];
@@ -882,7 +889,7 @@ export function checkReply(reply: Reply, today: string): { missing: string[]; hi
   if (!reply.departure) missing.push('Abreise');
   const nights = countNights(reply.arrival, reply.departure);
   if (nights <= 0) missing.push('Abreise nach der Anreise');
-  if (reply.adults + reply.childrenFull + reply.childrenReduced < 1) missing.push('Anzahl der Gäste');
+  if (payingGuests(reply) < 1) missing.push('Anzahl der Gäste');
   if (reply.room === 'other' && !reply.roomText) missing.push('Zimmer');
 
   if (!reply.email) hints.push('Die E-Mail-Adresse des Gastes fehlt.');
