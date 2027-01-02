@@ -85,11 +85,6 @@ const prices = readPrices(siteContent.de.prices);
             <span>Zimmer <small>(Text in der Sprache des Gastes)</small></span>
             <input name="roomText" maxlength="150" placeholder="z. B. 2 Doppelzimmer" />
           </label>
-        </div>
-
-        <label class="reply__check"><input type="checkbox" name="holiday" /> Weihnachten / Neujahr (+ € {prices.holiday} pro Person und Nacht)</label>
-
-        <div class="reply__grid">
           <label class="field">
             <span>Gesamtpreis € <small data-role="total-state"></small></span>
             <input name="total" type="number" min="0" step="0.01" />
@@ -153,7 +148,6 @@ const prices = readPrices(siteContent.de.prices);
       ...defaultReply,
       ...values,
       ...counts,
-      holiday: field('holiday').checked,
       deposit: Math.max(0, field('deposit').valueAsNumber || 0),
       total: manualTotal && field('total').value !== '' ? field('total').valueAsNumber : null,
     } as Reply;
@@ -203,7 +197,6 @@ const prices = readPrices(siteContent.de.prices);
     const reply = link?.reply ?? defaultReply;
     textFields.forEach((name) => (field(name).value = reply[name]));
     countFields.forEach((name) => (field(name).value = String(reply[name])));
-    field('holiday').checked = false;
     field('deposit').value = String(reply.deposit);
     manualTotal = false;
     ageHint = '';
@@ -300,20 +293,6 @@ const prices = readPrices(siteContent.de.prices);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
-  }
-
-  .reply__check {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    margin: 16px 0;
-    font-size: 0.92rem;
-  }
-
-  .reply__check input {
-    width: 18px;
-    height: 18px;
-    flex: none;
   }
 
   .reply__link {

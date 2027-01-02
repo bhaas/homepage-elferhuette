@@ -14,8 +14,6 @@ export const roomBeds: Record<RoomKey, number> = { double: 2, quad: 4, five: 5, 
 export interface Prices {
   breakfast: number;
   halfBoard: number;
-  /** Christmas / New Year supplement, per person and night. */
-  holiday: number;
   /** Discount in percent for children from 3 up to their 10th birthday. */
   childDiscount: number;
 }
@@ -36,7 +34,6 @@ export interface Reply {
   /** Room description when `room` is 'other'. */
   roomText: string;
   board: BoardKey;
-  holiday: boolean;
   /** Per paying guest; 0 = no deposit. */
   deposit: number;
   /** Agreed total that replaces the calculated one. */
@@ -57,7 +54,6 @@ export const defaultReply: Reply = {
   room: 'double',
   roomText: '',
   board: 'breakfast',
-  holiday: false,
   deposit: DEPOSIT,
   total: null,
 };
@@ -78,7 +74,6 @@ export function readPrices(list: PriceList): Prices {
   return {
     breakfast: number(list.offers[0]?.price, 'breakfast'),
     halfBoard: number(list.offers[1]?.price, 'half board'),
-    holiday: extra(/Weihnachten/),
     childDiscount: extra(/10\. Geburtstag/),
   };
 }
@@ -95,15 +90,11 @@ export const payingGuests = (reply: Reply) => reply.adults + reply.childrenFull 
 
 export const depositTotal = (reply: Reply) => Math.round(reply.deposit * payingGuests(reply) * 100) / 100;
 
-/** Calculated price in euros. The child discount applies to the room rate, not to the supplement. */
+/** Calculated price in euros. */
 export function calculateTotal(reply: Reply, prices: Prices): number {
   const rate = prices[reply.board];
   const full = reply.adults + reply.childrenFull;
-  const supplement = reply.holiday ? prices.holiday : 0;
-  const perNight =
-    full * rate +
-    reply.childrenReduced * rate * (1 - prices.childDiscount / 100) +
-    (full + reply.childrenReduced) * supplement;
+  const perNight = full * rate + reply.childrenReduced * rate * (1 - prices.childDiscount / 100);
   return Math.round(perNight * nightsOf(reply) * 100) / 100;
 }
 
@@ -165,12 +156,11 @@ interface Texts {
     full: string;
     /** Used when a deposit has been requested. */
     rest: string;
-    bringCash: string;
     noCards: string;
   };
   greeting: (name: string) => string;
   placeholders: { name: string; arrival: string; departure: string; room: string };
-  labels: Record<'arrival' | 'departure' | 'nights' | 'guests' | 'room' | 'meals' | 'price' | 'children' | 'supplement' | 'total', string>;
+  labels: Record<'arrival' | 'departure' | 'nights' | 'guests' | 'room' | 'meals' | 'price' | 'children' | 'total', string>;
   persons: (count: number) => string;
   adults: (count: number) => string;
   children: (count: number) => string;
@@ -179,7 +169,6 @@ interface Texts {
   perPersonNight: (price: string) => string;
   rooms: Record<Exclude<RoomKey, 'other'>, string>;
   boards: Record<BoardKey, string>;
-  holiday: string;
   offer: {
     subject: string;
     title: string;
@@ -242,7 +231,6 @@ const texts: Record<Lang, Texts> = {
       title: 'Bezahlung',
       full: 'Die Bezahlung auf der Hütte ist nur in bar möglich.',
       rest: 'Den Restbetrag bezahlen Sie bitte auf der Hütte. Das ist nur in bar möglich.',
-      bringCash: 'Bitte bringen Sie genügend Bargeld mit.',
       noCards: 'Kartenzahlung ist leider nicht möglich, weder mit Bankomat- oder Girokarte noch mit Kreditkarte.',
     },
     greeting: (name) => `Guten Tag ${name},`,
@@ -256,7 +244,6 @@ const texts: Record<Lang, Texts> = {
       meals: 'Verpflegung',
       price: 'Preis',
       children: 'Kinder',
-      supplement: 'Zuschlag',
       total: 'Gesamtpreis',
     },
     persons: (n) => `${n} ${n === 1 ? 'Person' : 'Personen'}`,
@@ -272,14 +259,13 @@ const texts: Record<Lang, Texts> = {
       eight: '1 Zimmer mit 8 Betten',
     },
     boards: { breakfast: 'Frühstück', halfBoard: 'Halbpension' },
-    holiday: 'Weihnachten / Neujahr',
     offer: {
       subject: 'Ihr Angebot der Elferhütte',
       title: 'Ihr Angebot',
       intro: 'herzlichen Dank für Ihre Anfrage und Ihr Interesse an der Elferhütte. Für Ihren Wunschtermin haben wir noch Platz und bieten Ihnen gerne an:',
       halfBoard: (halfBoard, breakfast) =>
         `Gerne verwöhnen wir Sie auch mit Halbpension (Frühstücksbuffet und 3-Gänge-Abendmenü) um ${halfBoard} statt ${breakfast} pro Person und Nacht.`,
-      extrasTitle: 'Zuschläge und Ermäßigungen',
+      extrasTitle: 'Ermäßigungen für Kinder',
       childrenUnder3: 'Kinder bis zum 3. Geburtstag: kostenlos',
       childrenUnder10: (percent) => `Kinder vom 3. bis zum 10. Geburtstag: ${percent} % Ermäßigung`,
       bookTitle: 'So buchen Sie',
@@ -339,7 +325,6 @@ const texts: Record<Lang, Texts> = {
       title: 'Payment',
       full: 'Payment at the hut is only possible in cash.',
       rest: 'Please pay the remaining amount at the hut. This is only possible in cash.',
-      bringCash: 'Please bring enough cash with you.',
       noCards: 'Unfortunately, we do not accept any cards, neither debit nor credit cards.',
     },
     greeting: (name) => `Dear ${name},`,
@@ -353,7 +338,6 @@ const texts: Record<Lang, Texts> = {
       meals: 'Meals',
       price: 'Price',
       children: 'Children',
-      supplement: 'Supplement',
       total: 'Total price',
     },
     persons: (n) => `${n} ${n === 1 ? 'person' : 'people'}`,
@@ -369,14 +353,13 @@ const texts: Record<Lang, Texts> = {
       eight: '1 room with 8 beds',
     },
     boards: { breakfast: 'Breakfast', halfBoard: 'Half board' },
-    holiday: 'Christmas / New Year',
     offer: {
       subject: 'Your offer from Elferhütte',
       title: 'Your offer',
       intro: 'Thank you very much for your enquiry and your interest in Elferhütte. We have availability for your dates and are pleased to offer you:',
       halfBoard: (halfBoard, breakfast) =>
         `We are also happy to offer half board (breakfast buffet and a 3-course dinner) for ${halfBoard} instead of ${breakfast} per person per night.`,
-      extrasTitle: 'Supplements and discounts',
+      extrasTitle: 'Discounts for children',
       childrenUnder3: 'Children under 3: free',
       childrenUnder10: (percent) => `Children aged 3 to 10 (until their 10th birthday): ${percent}% discount`,
       bookTitle: 'How to book',
@@ -436,7 +419,6 @@ const texts: Record<Lang, Texts> = {
       title: 'Pagamento',
       full: 'In rifugio è possibile pagare solo in contanti.',
       rest: 'Vi preghiamo di pagare l’importo restante in rifugio. È possibile pagare solo in contanti.',
-      bringCash: 'Portate con voi abbastanza contanti.',
       noCards: 'Purtroppo non accettiamo carte di alcun tipo, né bancomat o carte di debito né carte di credito.',
     },
     greeting: (name) => `Buongiorno ${name},`,
@@ -450,7 +432,6 @@ const texts: Record<Lang, Texts> = {
       meals: 'Trattamento',
       price: 'Prezzo',
       children: 'Bambini',
-      supplement: 'Supplemento',
       total: 'Prezzo totale',
     },
     persons: (n) => `${n} ${n === 1 ? 'persona' : 'persone'}`,
@@ -466,14 +447,13 @@ const texts: Record<Lang, Texts> = {
       eight: '1 camera con 8 letti',
     },
     boards: { breakfast: 'Colazione', halfBoard: 'Mezza pensione' },
-    holiday: 'Natale / Capodanno',
     offer: {
       subject: 'La vostra offerta dall’Elferhütte',
       title: 'La vostra offerta',
       intro: 'grazie di cuore per la vostra richiesta e per l’interesse per l’Elferhütte. Per le date desiderate abbiamo ancora disponibilità e siamo lieti di proporvi:',
       halfBoard: (halfBoard, breakfast) =>
         `Su richiesta offriamo anche la mezza pensione (colazione a buffet e cena di 3 portate) a ${halfBoard} invece di ${breakfast} a persona per notte.`,
-      extrasTitle: 'Supplementi e riduzioni',
+      extrasTitle: 'Riduzioni per bambini',
       childrenUnder3: 'Bambini fino al 3° compleanno: gratis',
       childrenUnder10: (percent) => `Bambini dal 3° al 10° compleanno: riduzione del ${percent} %`,
       bookTitle: 'Come prenotare',
@@ -521,7 +501,6 @@ function stayRows(reply: Reply, prices: Prices): Rows {
     reply.childrenReduced && t.childrenReduced(reply.childrenReduced, prices.childDiscount),
   ].filter(Boolean);
   if (discounts.length) rows.push([t.labels.children, discounts.join(', ')]);
-  if (reply.holiday) rows.push([t.labels.supplement, `${t.holiday}: ${t.perPersonNight(money(prices.holiday))}`]);
   rows.push([t.labels.total, money(reply.total ?? calculateTotal(reply, prices))]);
   return rows;
 }
@@ -548,7 +527,7 @@ function buildBlocks(reply: Reply, prices: Prices): Block[] {
   const stay: Block[] = [{ type: 'rows', rows: stayRows(reply, prices) }, p(t.noTax)];
   const included: Block[] = [h(t.includedTitle), { type: 'list', items: t.included }];
   const gettingHere: Block[] = [h(t.arrivalTitle), p(t.arrivalText), { type: 'maps' }];
-  const payment = (text: string): Block[] => [h(t.payment.title), p(`${text} ${t.payment.bringCash}`), note(t.payment.noCards)];
+  const payment = (text: string): Block[] => [h(t.payment.title), p(text), note(t.payment.noCards)];
   const guests = payingGuests(reply);
   const deposit =
     guests > 1 ? t.depositAmount(money(reply.deposit), money(depositTotal(reply))) : money(depositTotal(reply));
@@ -579,7 +558,6 @@ function buildBlocks(reply: Reply, prices: Prices): Block[] {
     {
       type: 'list',
       items: [
-        `${t.holiday}: + ${t.perPersonNight(money(prices.holiday))}`,
         o.childrenUnder3,
         o.childrenUnder10(prices.childDiscount),
       ],
@@ -889,14 +867,6 @@ export function checkReply(reply: Reply, today: string): { missing: string[]; hi
     if (daysLeft < 0) hints.push('Die Anreise liegt in der Vergangenheit.');
     else if (daysLeft <= 10 && reply.kind === 'confirmation' && reply.deposit > 0)
       hints.push('Anreise in höchstens 10 Tagen: Die Zahlungsfrist von 10 Tagen für die Anzahlung passt nicht.');
-  }
-  if (nights > 0 && !reply.holiday) {
-    // Does the stay include a night from 24 December to 1 January?
-    const start = Date.parse(reply.arrival);
-    const holidayNight = Array.from({ length: Math.min(nights, 366) }, (_, i) => new Date(start + i * 86400000).toISOString().slice(5, 10)).some(
-      (day) => day >= '12-24' || day === '01-01',
-    );
-    if (holidayNight) hints.push('Aufenthalt über Weihnachten / Neujahr: Zuschlag prüfen.');
   }
   return { missing, hints };
 }

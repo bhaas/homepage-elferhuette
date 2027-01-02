@@ -331,13 +331,11 @@ export const siteContent = {
         'Gepflegte WC-Anlagen',
         'Kostenloses WLAN für Hausgäste',
       ],
-      extrasTitle: 'Zuschläge & Ermäßigungen',
+      extrasTitle: 'Ermäßigungen für Kinder',
       extras: [
-        { label: 'Weihnachten / Neujahr', value: '+ 40 €' },
         { label: 'Kinder bis zum 3. Geburtstag', value: 'kostenlos' },
         { label: 'Kinder vom 3. bis zum 10. Geburtstag', value: '- 30 %' },
       ],
-      extrasNote: 'Aufpreise pro Person und Nacht.',
       notes: [
         'Abends kochen wir auch nach Speisekarte.',
         'Die Elferhütte ist keine Selbstversorgerhütte.',
@@ -514,13 +512,11 @@ export const siteContent = {
         'Well-kept toilet facilities',
         'Free Wi-Fi for overnight guests',
       ],
-      extrasTitle: 'Supplements & discounts',
+      extrasTitle: 'Discounts for children',
       extras: [
-        { label: 'Christmas / New Year', value: '+ €40' },
         { label: 'Children under 3', value: 'free' },
         { label: 'Children aged 3 to 10', value: '- 30%' },
       ],
-      extrasNote: 'Supplements per person per night.',
       notes: [
         'In the evening we also serve dishes from our menu.',
         'Elferhütte is not a self-catering hut.',
@@ -697,13 +693,11 @@ export const siteContent = {
         'Servizi igienici curati',
         'Wi-Fi gratuito per gli ospiti',
       ],
-      extrasTitle: 'Supplementi e riduzioni',
+      extrasTitle: 'Riduzioni per bambini',
       extras: [
-        { label: 'Natale / Capodanno', value: '+ 40 €' },
         { label: 'Bambini fino a 3 anni', value: 'gratis' },
         { label: 'Bambini dai 3 ai 10 anni', value: '- 30 %' },
       ],
-      extrasNote: 'Supplementi a persona per notte.',
       notes: [
         'La sera cuciniamo anche à la carte.',
         'L’Elferhütte non è un rifugio autogestito.',
